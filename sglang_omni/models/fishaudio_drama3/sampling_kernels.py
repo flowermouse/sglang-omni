@@ -53,7 +53,7 @@ FIRST_DRAW_STREAM = 0
 RAS_DRAW_STREAM = 1
 FIRST_CODEBOOK_HEAD_STREAM = 2
 VALIDATED_COMPUTE_CAPABILITIES: frozenset[tuple[int, int]] = frozenset(
-    {(9, 0), (12, 0)}
+    {(8, 0), (9, 0), (12, 0)}
 )
 
 

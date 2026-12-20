@@ -544,6 +544,9 @@ class SpeechReference(BaseModel):
     audio_path: str | None = None
     ref_audio: str | None = None
     audio: str | None = None
+    voice: str | None = None
+    uploaded_voice_name: str | None = None
+    uploaded_voice_created_at: int | None = None
     data: str | None = None
     media_type: str | None = None
     text: str | None = None

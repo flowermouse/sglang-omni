@@ -1115,6 +1115,24 @@ class SpeechRequestValidator:
         updates: dict[str, str | None] = {
             field_name: None for field_name in _REFERENCE_AUDIO_FIELDS
         }
+        if reference.voice is not None:
+            if self.voice_store is None or not self.supports_uploaded_voice_references:
+                raise bad_request(
+                    "Uploaded voice references are not enabled on this server",
+                    param="references.voice",
+                )
+            uploaded = self.voice_store.resolve_reference(reference.voice)
+            if uploaded is None:
+                raise bad_request(
+                    f"Unknown voice '{reference.voice}'. Upload a voice first via POST /v1/audio/voices.",
+                    param="references.voice",
+                )
+            updates["voice"] = None
+            updates.update(uploaded_voice_reference_dict(uploaded))
+            if reference.text is None and uploaded.voice.ref_text is not None:
+                updates["text"] = uploaded.voice.ref_text
+            return reference.model_copy(update=updates)
+
         if reference.data is not None:
             updates.update(
                 SpeechReferenceMediaIO("references.data").load_base64(

@@ -231,23 +231,11 @@ class Drama3SpeechPreprocessor:
                 )
             else:
                 transcripts.append(transcript)
-        # Malformed tags, an unbounded run of digits included, are left to the builder.
-        other_speaker_ids = {
-            int(speaker_tag.group(1))
-            for speech_text in [text, *transcripts]
-            for speaker_tag in SPEAKER_TAG_PATTERN.finditer(speech_text)
-            if speaker_tag.group(1) in SPEAKER_IDS - {"0"}
-        }
-        if other_speaker_ids:
-            raise ValueError(
-                f"{REQUEST_ERROR_PREFIX} only speaker 0 is supported; got speaker "
-                f"tags {sorted(other_speaker_ids)}"
-            )
-        else:
-            pass
+        # Multi-speaker support (speakers 0..MAX_SPEAKER_ID): each reference[index]
+        # defaults to <|speaker:index|> unless already explicitly speaker-tagged.
         references = [
             ReferencePart(
-                transcript=with_speaker_tag(transcript, 0),
+                transcript=with_speaker_tag(transcript, index),
                 audio_codes=self.reference_audio_codes(descriptor, index),
             )
             for index, (descriptor, transcript) in enumerate(
