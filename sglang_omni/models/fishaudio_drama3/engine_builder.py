@@ -178,7 +178,11 @@ class Drama3EngineBuilder(SGLangGenerationEngineBuilder[Drama3RequestData]):
         return {
             "max_running_requests": self.max_running_requests,
             "disable_cuda_graph": False,
-            "cuda_graph_backend_prefill": CudaGraphBackend.BREAKABLE,
+            "cuda_graph_backend_prefill": (
+                CudaGraphBackend.BREAKABLE
+                if self.gdn_prefill_cuda_graphs
+                else CudaGraphBackend.DISABLED
+            ),
             "cuda_graph_max_bs_prefill": PREFILL_CUDA_GRAPH_MAX_TOKENS,
             "prefill_decode_interval": DECODE_STEPS_BETWEEN_PREFILLS,
             "disable_overlap_schedule": True,
